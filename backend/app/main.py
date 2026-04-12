@@ -7,10 +7,16 @@ from .routes import slot_router, entry_exit_router
 from .db.db_connection import engine
 from .models.sqlalchemy_models import Base
 
-# Create tables (SQLAlchemy will try, but we also have db_schema.sql)
+from .services.task_service import start_scheduler
+
+# Create tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Smart Parking System API")
+
+@app.on_event("startup")
+async def startup_event():
+    start_scheduler()
 
 # --- CORS MIDDLEWARE ---
 # Allow your React frontend (port 5173, 5174, 5175) to communicate with this backend

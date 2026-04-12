@@ -33,10 +33,14 @@ class OwnerCreate(OwnerBase):
     password: str
     # Parking Area Details
     area_name: str
+    address: str
     area_latitude: float
     area_longitude: float
     parking_type: ParkingType
     total_slots: int
+    price_per_hour: float
+    fine_per_min: float
+    grace_time: int
 
 class OwnerProfile(OwnerBase):
     owner_id: UUID
@@ -53,7 +57,7 @@ class VehicleBase(BaseModel):
     fastag_id: Optional[str] = None
 
 class VehicleCreate(VehicleBase):
-    user_id: str
+    user_id: Optional[str] = None
 
 class VehicleProfile(VehicleBase):
     vehicle_id: str
@@ -62,10 +66,15 @@ class VehicleProfile(VehicleBase):
 # --- PARKING SCHEMAS ---
 class ParkingAreaBase(BaseModel):
     area_name: str
+    address: str
     area_latitude: float
     area_longitude: float
     parking_type: ParkingType
     total_slots: int
+    price_per_hour: float
+    fine_per_min: float
+    grace_time: int
+    is_online: Optional[bool] = True
 
 class ParkingAreaCreate(ParkingAreaBase):
     owner_id: Optional[str] = None
@@ -81,7 +90,8 @@ class UpdateSlotsRequest(BaseModel):
 # --- SLOT SCHEMAS ---
 class SlotProfile(BaseModel):
     slot_id: UUID
-    slot_number: int
+    slot_number: str
+    vehicle_type: str
     status: SlotStatus
     block_expiry_time: Optional[datetime]
     class Config: from_attributes = True
@@ -97,8 +107,25 @@ class BookingRequest(BaseModel):
 class BookingProfile(BaseModel):
     booking_id: UUID
     booking_time: datetime
+    checkin_time: Optional[datetime] = None
+    checkout_time: Optional[datetime] = None
     booking_status: BookingStatus
+    vehicle_number: Optional[str] = None
+    vehicle_type: Optional[str] = None
+    user_name: Optional[str] = None
     slot: Optional[SlotProfile] = None
+    
+    @classmethod
+    def from_orm(cls, obj):
+        # Flatten relationships for the frontend
+        profile = super().from_orm(obj)
+        if obj.vehicle:
+            profile.vehicle_number = obj.vehicle.vehicle_number
+            profile.vehicle_type = obj.vehicle.vehicle_type
+        if obj.user:
+            profile.user_name = f"{obj.user.first_name} {obj.user.last_name}"
+        return profile
+
     class Config: from_attributes = True
 
 class EntryRequest(BaseModel):

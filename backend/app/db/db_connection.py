@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# DATABASE_URL = os.getenv("DATABASE_URL")
-DATABASE_URL = "sqlite:///./test.db"  # Use SQLite for local testing
+DATABASE_URL = os.getenv("DATABASE_URL")
+# DATABASE_URL = "sqlite:///./test.db"  # Use SQLite for local testing
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

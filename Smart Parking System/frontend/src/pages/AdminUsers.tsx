@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import axios from '../services/api';
 import { User, Shield, Trash2, Mail, Phone } from 'lucide-react';
 import './../App.css';
 

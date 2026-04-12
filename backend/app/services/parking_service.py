@@ -14,7 +14,7 @@ class ParkingService:
                 new_slot = SlotModel(
                     slot_id=str(uuid.uuid4()),  # Explicitly set UUID
                     area_id=area_id,
-                    slot_number=i,
+                    slot_number=f"A{i}",
                     status=SlotStatus.available
                 )
                 db.add(new_slot)
